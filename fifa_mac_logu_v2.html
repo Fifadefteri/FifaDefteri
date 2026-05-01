@@ -1,0 +1,419 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .app { max-width: 720px; margin: 0 auto; padding: 1rem; }
+  .header { text-align: center; padding: 1.5rem 0 1rem; }
+  .header h1 { font-size: 22px; font-weight: 500; color: var(--color-text-primary); letter-spacing: 1px; }
+  .header p { font-size: 13px; color: var(--color-text-secondary); margin-top: 4px; }
+  .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1.5rem; }
+  .stat-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 0.75rem; text-align: center; }
+  .stat-card .val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  .stat-card .lbl { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 1rem; background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 4px; }
+  .tab-btn { flex: 1; padding: 8px; font-size: 13px; border: none; background: transparent; cursor: pointer; border-radius: 6px; color: var(--color-text-secondary); font-family: inherit; transition: all 0.15s; }
+  .tab-btn.active { background: var(--color-background-primary); color: var(--color-text-primary); font-weight: 500; border: 0.5px solid var(--color-border-tertiary); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .form-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+  .form-card h2 { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .teams-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: start; margin-bottom: 1.25rem; }
+  .vs-badge { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); text-align: center; padding: 28px 4px 0; }
+  .team-block label { font-size: 12px; color: var(--color-text-secondary); display: block; margin-bottom: 4px; }
+  .team-block input { width: 100%; margin-bottom: 6px; }
+  .score-row { display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; }
+  .score-row label { font-size: 12px; color: var(--color-text-secondary); white-space: nowrap; }
+  .score-input { width: 56px; text-align: center; font-size: 20px; font-weight: 500; }
+  .score-dash { font-size: 20px; color: var(--color-text-secondary); }
+  .goals-section { margin-bottom: 1rem; }
+  .goals-section h2 { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* YENİ: Tek satır gol girişi */
+  .goal-row { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
+  .goal-row .goal-team-tag {
+    font-size: 11px; font-weight: 500; padding: 4px 7px;
+    border-radius: 4px; white-space: nowrap; cursor: pointer;
+    border: 0.5px solid var(--color-border-secondary);
+    background: var(--color-background-secondary);
+    color: var(--color-text-secondary);
+    user-select: none; transition: all 0.12s;
+    min-width: 30px; text-align: center;
+  }
+  .goal-row .goal-team-tag.t1 { background: #E6F1FB; color: #185FA5; border-color: #85B7EB; }
+  .goal-row .goal-team-tag.t2 { background: #FAECE7; color: #993C1D; border-color: #F0997B; }
+  .goal-row .goal-input {
+    flex: 1; font-size: 13px;
+  }
+  .goal-row .goal-del { background: none; border: none; cursor: pointer; font-size: 14px; color: var(--color-text-tertiary); padding: 4px 6px; border-radius: 4px; opacity: 0.6; font-family: inherit; }
+  .goal-row .goal-del:hover { opacity: 1; background: var(--color-background-secondary); }
+
+  .goal-hint { font-size: 11px; color: var(--color-text-tertiary); margin-bottom: 8px; }
+
+  .add-goal-row { display: flex; gap: 6px; margin-bottom: 4px; }
+  .add-goal-btn { flex: 1; font-size: 13px; color: var(--color-text-secondary); background: none; border: 0.5px dashed var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 7px 12px; cursor: pointer; font-family: inherit; }
+  .add-goal-btn:hover { background: var(--color-background-secondary); }
+  .add-goal-btn.t1 { border-color: #85B7EB; color: #185FA5; }
+  .add-goal-btn.t2 { border-color: #F0997B; color: #993C1D; }
+
+  .submit-btn { width: 100%; padding: 10px; font-size: 14px; font-weight: 500; background: var(--color-text-primary); color: var(--color-background-primary); border: none; border-radius: var(--border-radius-md); cursor: pointer; font-family: inherit; margin-top: 4px; }
+  .submit-btn:hover { opacity: 0.85; }
+  .match-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 10px; position: relative; }
+  .match-date { font-size: 11px; color: var(--color-text-tertiary); margin-bottom: 8px; }
+  .match-teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+  .team-name { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+  .team-club { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+  .team-left { text-align: left; }
+  .team-right { text-align: right; }
+  .scoreboard { text-align: center; }
+  .score-display { font-size: 24px; font-weight: 500; color: var(--color-text-primary); line-height: 1; }
+  .score-sep { font-size: 18px; color: var(--color-text-secondary); margin: 0 4px; }
+  .goals-log { margin-top: 10px; border-top: 0.5px solid var(--color-border-tertiary); padding-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+  .goals-col { flex: 1; min-width: 0; }
+  .goals-col.right { text-align: right; }
+  .goal-pill { display: inline-block; font-size: 12px; color: var(--color-text-secondary); margin: 2px 0; background: var(--color-background-secondary); border-radius: 4px; padding: 2px 7px; }
+  .goal-pill .min { color: var(--color-text-tertiary); }
+  .match-del { position: absolute; top: 10px; right: 10px; background: none; border: none; cursor: pointer; font-size: 14px; color: var(--color-text-tertiary); opacity: 0.5; line-height: 1; padding: 2px 6px; border-radius: 4px; }
+  .match-del:hover { opacity: 1; background: var(--color-background-secondary); }
+  .winner-badge { font-size: 11px; padding: 2px 8px; border-radius: 4px; display: inline-block; margin-top: 4px; }
+  .win-badge { background: #EAF3DE; color: #3B6D11; }
+  .draw-badge { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .rank-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .rank-table th { text-align: left; padding: 6px 8px; font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 400; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .rank-table td { padding: 8px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); }
+  .rank-table tr:last-child td { border-bottom: none; }
+  .rank-table th:not(:first-child), .rank-table td:not(:first-child) { text-align: center; }
+  .pts-cell { font-weight: 500; }
+  .gold { color: #B8860B; } .silver { color: #888; } .bronze { color: #a0522d; }
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--color-text-secondary); font-size: 14px; }
+  .filter-row { display: flex; gap: 8px; margin-bottom: 1rem; }
+  .filter-row input { flex: 1; font-size: 13px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--color-text-primary); color: var(--color-background-primary); padding: 8px 20px; border-radius: var(--border-radius-md); font-size: 13px; z-index: 999; opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+  .t1-label { color: #185FA5; font-weight: 500; }
+  .t2-label { color: #993C1D; font-weight: 500; }
+</style>
+
+<div class="app">
+  <div class="header">
+    <h1>⚽ FIFA Maç Defteri</h1>
+    <p>Arkadaşlar arası maç kayıtları</p>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card"><div class="val" id="statTotal">0</div><div class="lbl">Maç</div></div>
+    <div class="stat-card"><div class="val" id="statGoals">0</div><div class="lbl">Gol</div></div>
+    <div class="stat-card"><div class="val" id="statTopScorer">-</div><div class="lbl">Top Golcü</div></div>
+    <div class="stat-card"><div class="val" id="statTopPlayer">-</div><div class="lbl">En Çok Kazanan</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('log')">Maçlar</button>
+    <button class="tab-btn" onclick="switchTab('add')">+ Yeni Maç</button>
+    <button class="tab-btn" onclick="switchTab('rank')">Sıralama</button>
+  </div>
+
+  <!-- LOG -->
+  <div class="panel active" id="panel-log">
+    <div class="filter-row">
+      <input type="text" id="searchInput" placeholder="Oyuncu veya kulüp ara..." oninput="renderLog()" />
+    </div>
+    <div id="matchList"></div>
+  </div>
+
+  <!-- YENİ MAÇ -->
+  <div class="panel" id="panel-add">
+    <div class="form-card">
+      <h2>Takımlar</h2>
+      <div class="teams-row">
+        <div class="team-block">
+          <label class="t1-label">Takım 1 — Oyuncular</label>
+          <input type="text" id="team1players" placeholder="Anıl, Hakan" />
+          <label style="font-size:12px;color:var(--color-text-secondary);">Kulüp</label>
+          <input type="text" id="team1club" placeholder="FB, Real Madrid..." />
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="team-block">
+          <label class="t2-label">Takım 2 — Oyuncular</label>
+          <input type="text" id="team2players" placeholder="Ege, Tamer" />
+          <label style="font-size:12px;color:var(--color-text-secondary);">Kulüp</label>
+          <input type="text" id="team2club" placeholder="GS, Barcelona..." />
+        </div>
+      </div>
+
+      <h2>Skor</h2>
+      <div class="score-row">
+        <label class="t1-label">Takım 1</label>
+        <input type="number" class="score-input" id="score1" value="0" min="0" />
+        <span class="score-dash">–</span>
+        <input type="number" class="score-input" id="score2" value="0" min="0" />
+        <label class="t2-label">Takım 2</label>
+      </div>
+
+      <div class="goals-section">
+        <h2>Goller</h2>
+        <p class="goal-hint">Her satır: golü atan isim ve dakika — örn. <strong>Anıl 63'</strong> &nbsp;·&nbsp; Renkli etiket hangi takım olduğunu gösterir, tıklayarak değiştirebilirsin.</p>
+        <div id="goalsContainer"></div>
+        <div class="add-goal-row">
+          <button class="add-goal-btn t1" onclick="addGoalRow('1')">+ Takım 1 golü</button>
+          <button class="add-goal-btn t2" onclick="addGoalRow('2')">+ Takım 2 golü</button>
+        </div>
+      </div>
+
+      <h2>Tarih</h2>
+      <input type="datetime-local" id="matchDate" style="width:100%;margin-bottom:1rem;" />
+      <button class="submit-btn" onclick="saveMatch()">Maçı Kaydet</button>
+    </div>
+  </div>
+
+  <!-- SIRALAMA -->
+  <div class="panel" id="panel-rank">
+    <div class="form-card" style="padding:0.75rem 0.5rem;">
+      <table class="rank-table">
+        <thead>
+          <tr>
+            <th style="width:24px;">#</th>
+            <th>Oyuncu</th>
+            <th>O</th><th>G</th><th>B</th><th>M</th><th>GF</th><th>GA</th><th>P</th>
+          </tr>
+        </thead>
+        <tbody id="rankBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'fifa_mac_log_v3';
+let matches = [];
+let goalRows = [];
+let goalIdCounter = 0;
+
+async function loadMatches() {
+  try {
+    const r = await window.storage.get(STORAGE_KEY);
+    if (r && r.value) matches = JSON.parse(r.value);
+  } catch(e) { matches = []; }
+  renderAll();
+}
+
+async function saveMatches() {
+  try { await window.storage.set(STORAGE_KEY, JSON.stringify(matches)); } catch(e) {}
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  const idx = ['log','add','rank'].indexOf(tab);
+  document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+  document.getElementById('panel-'+tab).classList.add('active');
+  if (tab === 'rank') renderRank();
+}
+
+document.getElementById('matchDate').value = new Date().toISOString().slice(0,16);
+
+function addGoalRow(side) {
+  const id = ++goalIdCounter;
+  goalRows.push({ id, side, text: '' });
+  renderGoalRows();
+  setTimeout(() => {
+    const el = document.getElementById('goalinput-'+id);
+    if (el) el.focus();
+  }, 50);
+}
+
+function toggleSide(id) {
+  const row = goalRows.find(r => r.id === id);
+  if (row) { row.side = row.side === '1' ? '2' : '1'; renderGoalRows(); }
+}
+
+function updateGoalText(id, val) {
+  const row = goalRows.find(r => r.id === id);
+  if (row) row.text = val;
+}
+
+function removeGoalRow(id) {
+  goalRows = goalRows.filter(r => r.id !== id);
+  renderGoalRows();
+}
+
+function renderGoalRows() {
+  const c = document.getElementById('goalsContainer');
+  c.innerHTML = '';
+  goalRows.forEach(row => {
+    const d = document.createElement('div');
+    d.className = 'goal-row';
+    const tagClass = row.side === '1' ? 't1' : 't2';
+    const tagLabel = row.side === '1' ? 'T1' : 'T2';
+    d.innerHTML = `
+      <span class="goal-team-tag ${tagClass}" onclick="toggleSide(${row.id})" title="Tıkla: takım değiştir">${tagLabel}</span>
+      <input class="goal-input" id="goalinput-${row.id}" type="text" placeholder="Anıl 63'" value="${row.text}" oninput="updateGoalText(${row.id}, this.value)" />
+      <button class="goal-del" onclick="removeGoalRow(${row.id})">✕</button>
+    `;
+    c.appendChild(d);
+  });
+}
+
+// Gol metnini parse et: "Anıl 63'" → { player: "Anıl", minute: 63 }
+function parseGoalText(text) {
+  const clean = text.trim();
+  const match = clean.match(/^(.+?)\s+(\d+)'?\s*$/);
+  if (match) return { player: match[1].trim(), minute: parseInt(match[2]) };
+  return { player: clean, minute: null };
+}
+
+function saveMatch() {
+  const t1p = document.getElementById('team1players').value.trim();
+  const t2p = document.getElementById('team2players').value.trim();
+  const s1 = parseInt(document.getElementById('score1').value) || 0;
+  const s2 = parseInt(document.getElementById('score2').value) || 0;
+  if (!t1p || !t2p) { showToast('Oyuncu isimlerini gir'); return; }
+
+  const goals = goalRows
+    .filter(r => r.text.trim())
+    .map(r => ({ side: r.side, ...parseGoalText(r.text) }));
+
+  const match = {
+    id: Date.now(),
+    date: document.getElementById('matchDate').value || new Date().toISOString().slice(0,16),
+    team1: { players: t1p, club: document.getElementById('team1club').value.trim() },
+    team2: { players: t2p, club: document.getElementById('team2club').value.trim() },
+    score1: s1, score2: s2, goals
+  };
+
+  matches.unshift(match);
+  saveMatches();
+
+  // Reset
+  ['team1players','team2players','team1club','team2club'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('score1').value = 0;
+  document.getElementById('score2').value = 0;
+  document.getElementById('matchDate').value = new Date().toISOString().slice(0,16);
+  goalRows = [];
+  renderGoalRows();
+
+  renderAll();
+  showToast('Maç kaydedildi!');
+  switchTab('log');
+}
+
+function deleteMatch(id) {
+  matches = matches.filter(m => m.id !== id);
+  saveMatches();
+  renderAll();
+  showToast('Maç silindi');
+}
+
+function renderLog() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const container = document.getElementById('matchList');
+  const filtered = q ? matches.filter(m =>
+    m.team1.players.toLowerCase().includes(q) ||
+    m.team2.players.toLowerCase().includes(q) ||
+    (m.team1.club||'').toLowerCase().includes(q) ||
+    (m.team2.club||'').toLowerCase().includes(q)
+  ) : matches;
+
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty-state"><div style="font-size:36px;margin-bottom:12px;">⚽</div>${q ? 'Sonuç bulunamadı' : 'Henüz maç yok.<br>Yeni maç ekle!'}</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(m => {
+    const d = new Date(m.date);
+    const dateStr = d.toLocaleString('tr-TR', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+
+    let winnerHTML = '';
+    if (m.score1 > m.score2) winnerHTML = `<span class="winner-badge win-badge">Kazanan: ${m.team1.players}</span>`;
+    else if (m.score2 > m.score1) winnerHTML = `<span class="winner-badge win-badge">Kazanan: ${m.team2.players}</span>`;
+    else winnerHTML = `<span class="winner-badge draw-badge">Beraberlik</span>`;
+
+    const t1goals = m.goals.filter(g => g.side === '1');
+    const t2goals = m.goals.filter(g => g.side === '2');
+
+    const fmtGoal = g => `<div class="goal-pill">${g.player}${g.minute ? ` <span class="min">${g.minute}'</span>` : ''}</div>`;
+
+    const goalsHTML = (t1goals.length || t2goals.length) ? `
+      <div class="goals-log">
+        <div class="goals-col">${t1goals.map(fmtGoal).join('')}</div>
+        <div class="goals-col right">${t2goals.map(fmtGoal).join('')}</div>
+      </div>` : '';
+
+    return `<div class="match-card">
+      <button class="match-del" onclick="deleteMatch(${m.id})">✕</button>
+      <div class="match-date">${dateStr}</div>
+      <div class="match-teams">
+        <div class="team-left">
+          <div class="team-name">${m.team1.players}</div>
+          ${m.team1.club ? `<div class="team-club">${m.team1.club}</div>` : ''}
+        </div>
+        <div class="scoreboard">
+          <div class="score-display"><span>${m.score1}</span><span class="score-sep">–</span><span>${m.score2}</span></div>
+          <div style="margin-top:4px;">${winnerHTML}</div>
+        </div>
+        <div class="team-right">
+          <div class="team-name">${m.team2.players}</div>
+          ${m.team2.club ? `<div class="team-club">${m.team2.club}</div>` : ''}
+        </div>
+      </div>
+      ${goalsHTML}
+    </div>`;
+  }).join('');
+}
+
+function renderRank() {
+  const players = {};
+  matches.forEach(m => {
+    const split = str => str.split(/[,&\/]/).map(s=>s.trim()).filter(Boolean);
+    const process = (names, gf, ga, result) => {
+      names.forEach(name => {
+        if (!players[name]) players[name] = { w:0, d:0, l:0, gf:0, ga:0, pts:0 };
+        players[name].gf += gf; players[name].ga += ga;
+        if (result === 1) { players[name].w++; players[name].pts += 3; }
+        else if (result === 0) { players[name].d++; players[name].pts++; }
+        else players[name].l++;
+      });
+    };
+    const r = m.score1 > m.score2 ? 1 : m.score1 === m.score2 ? 0 : -1;
+    process(split(m.team1.players), m.score1, m.score2, r);
+    process(split(m.team2.players), m.score2, m.score1, -r === 1 ? 1 : r === 0 ? 0 : -1 * r < 0 ? 1 : r === 0 ? 0 : -1);
+  });
+
+  const scorers = {};
+  matches.forEach(m => m.goals.forEach(g => {
+    if (g.player) scorers[g.player] = (scorers[g.player]||0)+1;
+  }));
+  const topScorer = Object.entries(scorers).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('statTopScorer').textContent = topScorer ? `${topScorer[0]} (${topScorer[1]})` : '-';
+
+  const sorted = Object.entries(players).sort((a,b) =>
+    b[1].pts !== a[1].pts ? b[1].pts-a[1].pts : (b[1].gf-b[1].ga)-(a[1].gf-a[1].ga)
+  );
+  document.getElementById('statTopPlayer').textContent = sorted[0] ? sorted[0][0] : '-';
+
+  const medals = ['gold','silver','bronze'];
+  document.getElementById('rankBody').innerHTML = sorted.length
+    ? sorted.map(([name,s],i) => `<tr>
+        <td class="rank-num ${medals[i]||''}">${i+1}</td>
+        <td style="font-weight:${i<3?500:400}">${name}</td>
+        <td>${s.w+s.d+s.l}</td><td>${s.w}</td><td>${s.d}</td><td>${s.l}</td>
+        <td>${s.gf}</td><td>${s.ga}</td><td class="pts-cell">${s.pts}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--color-text-secondary);">Henüz maç yok</td></tr>';
+}
+
+function renderStats() {
+  document.getElementById('statTotal').textContent = matches.length;
+  document.getElementById('statGoals').textContent = matches.reduce((a,m)=>a+m.score1+m.score2,0);
+}
+
+function renderAll() { renderLog(); renderStats(); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+loadMatches();
+</script>
